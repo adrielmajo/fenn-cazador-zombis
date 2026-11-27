@@ -1,0 +1,10 @@
+# Cazador de zombis: apps que llevan horas sin usarse y siguen gastando RAM.
+id = "vd-zombis"
+name = "Cazador de zombis"
+icon = "ghost"
+size = "wide"
+run = ["python", "main.py"]
+page_size = [560, 440]
+description = "Lista las apps que llevan mucho rato sin que las toques pero siguen ocupando RAM o CPU, con la memoria que recuperarías. Dos clics para cerrarlas (primero con educación, para que pregunten si guardar)."
+author = "Vice Desk"
+version = "1.0.0"
