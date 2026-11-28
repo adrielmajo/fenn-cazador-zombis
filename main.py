@@ -17,11 +17,40 @@ for _s in (sys.stdin, sys.stdout, sys.stderr):  # Fenn speaks UTF-8 JSON
         _s.reconfigure(encoding="utf-8")
     except Exception:
         pass
+import i18n
 import win
 
 app = fenn.Plugin()
 cfg = {"minutos": 60, "min_mb": 150, "ignorar": [], **(app.load("config", {}) or {})}
 OPTS = [30, 60, 120, 240]
+EN = {
+    "Está preguntando algo (¿guardar?). Contesta en su ventana.":
+        "It's asking you something (save?). Answer in its window.",
+    "{app}: no se pudo cerrar del todo (necesita permisos).": "{app}: couldn't be fully closed (needs permissions).",
+    "{app} cerrado: +{mem} de RAM libre.": "{app} closed: +{mem} of RAM freed.",
+    "{n} zombi": "{n} zombie", "{n} zombis": "{n} zombies",
+    "Sin zombis": "No zombies",
+    "{mem} atrapados": "{mem} trapped",
+    "Todo en uso": "All in use",
+    "Apps que llevan más de {m} min sin que las uses y siguen gastando RAM o CPU.":
+        "Apps you haven't used for over {m} min that still use RAM or CPU.",
+    "sin usar {t}": "unused for {t}",
+    "sin usar desde que empezó la vigilancia ({t})": "unused since tracking started ({t})",
+    "Pulsa otra vez para cerrarlo": "Click again to close it",
+    "Pulsa otra vez para ignorarlo siempre": "Click again to always ignore it",
+    "¿Seguro? Pulsa otra vez": "Sure? Click again",
+    "Cerrar todos (+{mem})": "Close all (+{mem})",
+    "Clic: cerrar": "Click: close", "Clic: ignorar": "Click: ignore",
+    "Nada dormido gastando memoria. 👻": "Nothing asleep eating memory. 👻",
+    "Zombi tras": "Zombie after",
+    "Ignorados: ": "Ignored: ",
+    "Dejar de ignorar": "Stop ignoring",
+    "Buscar ahora": "Scan now",
+    "Cerrando…": "Closing…",
+    "{app} no volverá a salir aquí.": "{app} won't show up here again.",
+    "Cerrando {app}…": "Closing {app}…",
+}
+T = i18n.Lang(app, EN)
 
 PROTECTED = {
     "system", "registry", "smss", "csrss", "wininit", "winlogon", "services", "lsass", "lsaiso",
@@ -115,7 +144,7 @@ def close_app(z):
             break
     still_win = [w for w in win.app_windows() if w["pid"] in pids]
     if still_win:
-        return "Está preguntando algo (¿guardar?). Contesta en su ventana."
+        return T("Está preguntando algo (¿guardar?). Contesta en su ventana.")
     procs = []
     for pid in pids:
         try:
@@ -135,8 +164,8 @@ def close_app(z):
     except OSError:
         pass
     if alive:
-        return f"{z['name']}: no se pudo cerrar del todo (necesita permisos)."
-    return f"{z['name']} cerrado: +{win.size_txt(z['mem'])} de RAM libre."
+        return T("{app}: no se pudo cerrar del todo (necesita permisos).", app=z['name'])
+    return T("{app} cerrado: +{mem} de RAM libre.", app=z['name'], mem=win.size_txt(z['mem']))
 
 
 def say(text):
@@ -161,51 +190,53 @@ def draw():
     app.tile(fenn.row([
         fenn.icon("ghost", size=26, color="pink" if zs else "dim", fill=bool(zs)),
         fenn.column([
-            fenn.text(f"{len(zs)} zombi{'s' if len(zs) != 1 else ''}" if zs else "Sin zombis", bold=True),
-            fenn.text(f"{win.size_txt(total)} atrapados" if zs else "Todo en uso", size="small", color="dim"),
+            fenn.text((T("{n} zombis", n=len(zs)) if len(zs) != 1 else T("{n} zombi", n=1)) if zs else T("Sin zombis"), bold=True),
+            fenn.text(T("{mem} atrapados", mem=win.size_txt(total)) if zs else T("Todo en uso"), size="small", color="dim"),
         ], gap=0),
     ], gap=8, align="center"))
 
-    kids = [fenn.text(f"Apps que llevan más de {cfg['minutos']} min sin que las uses y siguen "
-                      "gastando RAM o CPU.", size="small", color="dim", wrap=True)]
+    kids = [fenn.text(T("Apps que llevan más de {m} min sin que las uses y siguen gastando RAM o CPU.",
+                        m=cfg['minutos']), size="small", color="dim", wrap=True)]
     if time.time() < msg["until"]:
         kids.append(fenn.card([fenn.text(msg["text"], size="small", wrap=True, color="accent")], padding=8))
     if zs:
         rows = []
         for z in zs:
             confirm = pending["name"] == z["key"] and time.time() < pending["until"]
-            since = ("sin usar " + win.ago(z["idle"])) if z["known"] else \
-                f"sin usar desde que empezó la vigilancia ({win.ago(z['idle'])})"
-            sub = ("Pulsa otra vez para " + ("cerrarlo" if mode == 0 else "ignorarlo siempre")) if confirm \
-                else f"{since} · {z['cpu']:.1f} % CPU"
+            since = T("sin usar {t}", t=win.ago(z["idle"])) if z["known"] else \
+                T("sin usar desde que empezó la vigilancia ({t})", t=win.ago(z['idle']))
+            sub = (T("Pulsa otra vez para cerrarlo") if mode == 0 else T("Pulsa otra vez para ignorarlo siempre")) \
+                if confirm else f"{since} · {T.num(z['cpu'])} % CPU"
             rows.append(fenn.item(z["key"], z["name"], subtitle=sub,
                                   icon="warning-circle" if confirm else "ghost",
                                   trailing=win.size_txt(z["mem"]), selected=confirm))
         kids.append(fenn.list_view(rows))
         confirm_all = pending["name"] == "*" and time.time() < pending["until"]
         kids.append(fenn.row([
-            fenn.button("todos", label=("¿Seguro? Pulsa otra vez" if confirm_all else
-                                        f"Cerrar todos (+{win.size_txt(total)})"),
+            fenn.button("todos", label=(T("¿Seguro? Pulsa otra vez") if confirm_all else
+                                        T("Cerrar todos (+{mem})", mem=win.size_txt(total))),
                         icon="broom", primary=confirm_all),
             fenn.spacer(),
-            fenn.chips("modo", ["Clic: cerrar", "Clic: ignorar"], mode),
+            fenn.chips("modo", [T("Clic: cerrar"), T("Clic: ignorar")], mode),
         ], align="center"))
     else:
-        kids.append(fenn.text("Nada dormido gastando memoria. 👻", color="faint"))
+        kids.append(fenn.text(T("Nada dormido gastando memoria. 👻"), color="faint"))
     kids.append(fenn.divider())
     kids.append(fenn.row([
-        fenn.text("Zombi tras", size="small", color="dim"),
+        fenn.text(T("Zombi tras"), size="small", color="dim"),
         fenn.chips("umbral", [f"{m // 60} h" if m >= 60 else f"{m} min" for m in OPTS],
                    OPTS.index(cfg["minutos"]) if cfg["minutos"] in OPTS else 1),
+        fenn.spacer(),
+        T.chips(),
     ], align="center", gap=8))
     if cfg["ignorar"]:
         kids.append(fenn.row([
-            fenn.text("Ignorados: " + ", ".join(cfg["ignorar"]), size="small", color="faint", wrap=True),
+            fenn.text(T("Ignorados: ") + ", ".join(cfg["ignorar"]), size="small", color="faint", wrap=True),
             fenn.spacer(),
-            fenn.button("reset_ign", icon="arrow-counter-clockwise", tooltip="Dejar de ignorar"),
+            fenn.button("reset_ign", icon="arrow-counter-clockwise", tooltip=T("Dejar de ignorar")),
         ], align="center"))
     app.page(fenn.column(kids, gap=8, scroll=True), actions=[
-        {"id": "refrescar", "icon": "arrow-clockwise", "tooltip": "Buscar ahora"}])
+        {"id": "refrescar", "icon": "arrow-clockwise", "tooltip": T("Buscar ahora")}])
 
 
 @app.on_message("event")
@@ -234,7 +265,7 @@ def _(e):
             pending["name"] = ""
             with lock:
                 zs = list(zombies)
-            say("Cerrando…")
+            say(T("Cerrando…"))
             threading.Thread(target=worker, args=(zs,), daemon=True).start()
         else:
             pending.update(name="*", until=time.time() + 5)
@@ -248,14 +279,17 @@ def _(e):
         if mode == 1:
             cfg["ignorar"].append(i)
             app.save("config", cfg)
-            say(f"{z['name']} no volverá a salir aquí.")
+            say(T("{app} no volverá a salir aquí.", app=z['name']))
             scan()
         else:
-            say(f"Cerrando {z['name']}…")
+            say(T("Cerrando {app}…", app=z['name']))
             threading.Thread(target=worker, args=([z],), daemon=True).start()
     else:
         pending.update(name=i, until=time.time() + 5)
     draw()
+
+
+T.on_change(lambda: draw())
 
 
 @app.on_message("page_open")

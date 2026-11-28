@@ -1,75 +1,83 @@
-# 👻 Cazador de zombis: plugin para Fenn
+# 👻 Idle App Hunter: a Fenn plugin
 
-Encuentra las apps que llevan horas sin usarse pero siguen comiéndose tu RAM, y ciérralas con dos clics.
+Finds the apps you haven't used for hours that are still eating your RAM, and closes them with two clicks.
 
-*Finds apps you haven't touched for hours that still hold RAM/CPU and closes them politely.*
+*[Leer en español](README.es.md)*
 
-Plugin para la notch de [Fenn](https://fenn.click) (Windows). Id del plugin: `vd-zombis`.
+Plugin for the [Fenn](https://fenn.click) notch (Windows). Plugin id: `vd-zombis`.
 
-## Qué hace
+## What it does
 
-El plugin apunta cada segundo qué app estás usando. Un **zombi** es una app que lleva más de
-1 hora (configurable) sin que la pongas delante, pero que sigue gastando **más de 150 MB de RAM** o CPU.
-Algunos ejemplos: un Discord en la bandeja, un editor olvidado o un navegador secundario.
+The plugin notes every second which app you're using. A **zombie** is an app you haven't brought to
+the front for more than 1 hour (configurable) but that still uses **more than 150 MB of RAM** or CPU.
+For example: Discord in the tray, a forgotten editor or a second browser.
 
-- El tile dice cuántos zombis hay y cuánta RAM tienen «atrapada».
-- La página los lista con la RAM, el uso de CPU y el tiempo que llevan sin usarse.
-- **Clic dos veces** en uno lo cierra. Primero lo intenta con educación (el mismo mensaje que la ✕ de la
-  ventana), así que si hay algo sin guardar **la app te lo pregunta**. Solo fuerza el cierre si ya no le
-  queda ninguna ventana (las apps de la bandeja del sistema).
-- **«Cerrar todos»**, también con confirmación.
-- Modo **«Clic: ignorar»** para que una app no vuelva a salir nunca.
+- The tile says how many zombies there are and how much RAM they hold "trapped".
+- The page lists them with their RAM, CPU use and how long they've been unused.
+- **Click one twice** to close it. It first asks nicely (the same message as the window's ✕), so if there's
+  unsaved work **the app asks you**. It only forces the close when no window is left (tray apps).
+- **"Close all"**, also with confirmation.
+- **"Click: ignore"** mode so an app never shows up again.
 
-## Detalles
+## Details
 
-- Nunca toca procesos del sistema, del antivirus, de los drivers, de Fenn, terminales ni editores de código
-  (lista `PROTECTED` en `main.py`), ni procesos de otros usuarios.
-- Cada cierre se apunta en `cerrados.log` dentro de la carpeta de datos del plugin.
-- El tiempo sin usar empieza a contar desde que instalas el plugin.
+- It never touches system, antivirus or driver processes, Fenn, terminals or code editors
+  (`PROTECTED` list in `main.py`), nor other users' processes.
+- Every close is logged in `cerrados.log` in the plugin's data folder.
+- Unused time starts counting when you install the plugin.
 
-## Requisitos
+## Language
 
-- Windows 10 u 11 con [Fenn](https://fenn.click) 0.6 o posterior.
-- [Python 3.8+](https://www.python.org/downloads/windows/) disponible como `python` en el PATH.
-- `psutil` (obligatorio).
+The interface is in **English** and **Spanish**. It follows your Windows display language
+(Spanish if Windows is in Spanish, English otherwise), and you can switch it any time with the
+**English / Español** chips at the bottom of the plugin's page.
 
-## Instalación
+## Requirements
 
-**Desde Fenn (recomendado)**
+- Windows 10 or 11 with [Fenn](https://fenn.click) 0.6 or later.
+- [Python 3.8+](https://www.python.org/downloads/windows/) available as `python` on the PATH.
+- `psutil` (required).
 
-1. En Fenn, abre la sección de **Plugins** y elige instalar desde un enlace de GitHub.
-2. Pega la dirección de este repositorio: `https://github.com/adrielmajo/fenn-cazador-zombis`.
-3. Acepta el aviso: los plugins se ejecutan con tus permisos, como cualquier programa.
-4. Instala la dependencia: `python -m pip install psutil`
+## Install
 
-**A mano**
+**From Fenn (recommended)**
 
-1. Descarga el ZIP de la última versión (**Releases**) o pulsa **Code → Download ZIP**.
-2. Copia la carpeta en `%APPDATA%\Fenn\plugins\vd-zombis` (el nombre de la carpeta tiene que ser `vd-zombis`).
-3. Fenn la detecta sola en unos segundos. Si no, reinícialo.
-4. Instala la dependencia: `python -m pip install psutil`
+1. In Fenn, open **Plugins** and choose to install from a GitHub link.
+2. Paste this repository's address: `https://github.com/adrielmajo/fenn-cazador-zombis`.
+3. Accept the notice: plugins run with your permissions, like any program.
+4. Install the dependency: `python -m pip install psutil`
 
-Para desinstalar, borra `%APPDATA%\Fenn\plugins\vd-zombis` y sus datos en `%APPDATA%\Fenn\plugin-data\vd-zombis`.
+**By hand**
 
-## Archivos
+1. Download the ZIP of the latest version (**Releases**) or click **Code → Download ZIP**.
+2. Copy the folder to `%APPDATA%\Fenn\plugins\vd-zombis` (the folder must be named `vd-zombis`).
+3. Fenn picks it up within a few seconds. If not, restart Fenn.
+4. Install the dependency: `python -m pip install psutil`
 
-| Archivo | Para qué |
+To uninstall, delete `%APPDATA%\Fenn\plugins\vd-zombis` and its data in `%APPDATA%\Fenn\plugin-data\vd-zombis`.
+
+## Files
+
+| File | What for |
 |---|---|
 | `LICENSE` | GNU GPL v3.0 |
-| `THIRD-PARTY-NOTICES.txt` | Licencia MIT del SDK `fenn.py` |
-| `fenn.py` | SDK de plugins de Fenn para Python (MIT) |
-| `main.py` | El plugin (lógica y vistas de la notch) |
-| `plugin.toml` | Manifiesto que lee Fenn (nombre, icono, comando, tamaño) |
-| `requirements.txt` | Dependencias de Python |
-| `win.py` | Utilidades de Windows con ctypes (ventanas, inactividad, portapapeles, papelera) |
+| `README.es.md` | This document in Spanish |
+| `README.md` | This document |
+| `THIRD-PARTY-NOTICES.txt` | MIT license of the `fenn.py` SDK |
+| `fenn.py` | Fenn's Python plugin SDK (MIT) |
+| `i18n.py` | English / Spanish interface texts |
+| `main.py` | The plugin (logic and notch views) |
+| `plugin.toml` | Manifest Fenn reads (name, icon, command, size) |
+| `requirements.txt` | Python dependencies |
+| `win.py` | Windows helpers with ctypes (windows, idle time, clipboard, Recycle Bin) |
 
-## Privacidad
+## Privacy
 
-Todo se queda en tu PC. No hay conexiones de red.
+Everything stays on your PC. No network connections.
 
-## Licencia
+## License
 
-Código bajo **GNU GPL v3.0** (ver [LICENSE](LICENSE)). El archivo `fenn.py` es el SDK de plugins de Fenn,
-distribuido bajo licencia MIT (ver [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt)).
+Code under **GNU GPL v3.0** (see [LICENSE](LICENSE)). `fenn.py` is Fenn's plugin SDK,
+distributed under the MIT license (see [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt)).
 
-Plugin no oficial: no está afiliado a Fenn ni a sus autores.
+Unofficial plugin: not affiliated with Fenn or its authors.
